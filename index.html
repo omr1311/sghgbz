@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tıkla: ıcardıı</title>
+  <style>
+    :root {
+      --bg: #0e0f13;
+      --text: #f2f5f9;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%; margin: 0;
+      background: radial-gradient(ellipse at center, #151824 0%, #0e0f13 60%);
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+      user-select: none;
+    }
+    .hint {
+      position: fixed; top: 12px; left: 12px;
+      font-size: 14px; color: #a7b1c4; background: rgba(20,24,36,0.6);
+      padding: 8px 10px; border: 1px solid #283047; border-radius: 8px;
+      backdrop-filter: blur(4px);
+    }
+    .burst {
+      position: fixed; transform: translate(-50%, -50%);
+      font-weight: 800; line-height: 1; white-space: nowrap;
+      pointer-events: none; /* Metin tıklamayı engellemesin */
+      animation: pop 900ms ease-out forwards;
+      will-change: transform, opacity;
+      text-shadow:
+        0 2px 4px rgba(0,0,0,0.5),
+        0 0 12px rgba(255,255,255,0.08);
+    }
+    @keyframes pop {
+      0%   { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      60%  { transform: translate(var(--dx), var(--dy)) scale(1.05) rotate(var(--rot)); }
+      100% { transform: translate(calc(var(--dx) + -50%), calc(var(--dy) + -50%)) scale(1) rotate(var(--rot));
+             opacity: 0; }
+    }
+    /* Hafif dekoratif arka plan noktaları */
+    canvas { position: fixed; inset: 0; display: block; }
+  </style>
+</head>
+<body>
+  <div class="hint">Tıkla veya dokun: “ıcardıı” rastgele çıkar</div>
+  <canvas id="bg"></canvas>
+
+  <script>
+    // Arka plan noktacıkları (isteğe bağlı görsel tat)
+    (function dots() {
+      const c = document.getElementById('bg');
+      const ctx = c.getContext('2d');
+      function resize() { c.width = innerWidth; c.height = innerHeight; draw(); }
+      window.addEventListener('resize', resize); resize();
+      function draw() {
+        ctx.clearRect(0,0,c.width,c.height);
+        for (let i=0;i<120;i++){
+          const x = Math.random()*c.width, y = Math.random()*c.height;
+          const r = Math.random()*1.6;
+          ctx.fillStyle = `rgba(110,140,220,${0.08 + Math.random()*0.1})`;
+          ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+        }
+      }
+    })();
+
+    const colors = [
+      '#ffd54f', '#4fc3f7', '#ff8a65', '#81c784', '#ba68c8',
+      '#f06292', '#64b5f6', '#ffe082', '#a5d6a7', '#90caf9'
+    ];
+
+    function randomBetween(min, max) { return min + Math.random() * (max - min); }
+
+    function spawnText(x, y) {
+      const el = document.createElement('span');
+      el.className = 'burst';
+      el.textContent = 'ıcardıı';
+
+      // Rastgele görünüm
+      const color = colors[Math.floor(Math.random()*colors.length)];
+      const size = Math.round(randomBetween(18, 56));        // px
+      const rot = Math.round(randomBetween(-35, 35)) + 'deg';
+      const dx = Math.round(randomBetween(-30, 30)) + 'px';  // hafif sapma
+      const dy = Math.round(randomBetween(-30, 30)) + 'px';
+
+      el.style.left = x + 'px';
+      el.style.top  = y + 'px';
+      el.style.color = color;
+      el.style.fontSize = size + 'px';
+      el.style.setProperty('--rot', rot);
+      el.style.setProperty('--dx', dx);
+      el.style.setProperty('--dy', dy);
+
+      // Hafif parıltı efekti
+      el.style.filter = 'drop-shadow(0 4px 10px rgba(0,0,0,0.25))';
+
+      document.body.appendChild(el);
+
+      // Animasyon bittiğinde otomatik sil
+      el.addEventListener('animationend', () => el.remove());
+
+      // Aşırı tıklamalarda da güvenlik için zaman aşımı
+      setTimeout(() => el.remove(), 2000);
+    }
+
+    // Tüm giriş türleri için: pointer
+    document.addEventListener('pointerdown', (ev) => {
+      // Eğer bir UI elemanı değilse her zaman üret
+      const x = ev.clientX;
+      const y = ev.clientY;
+      spawnText(x, y);
+    });
+
+    // İlk odak ipucu
+    setTimeout(() => {
+      const hint = document.querySelector('.hint');
+      hint && hint.remove();
+    }, 2500);
+  </script>
+</body>
+</html>
